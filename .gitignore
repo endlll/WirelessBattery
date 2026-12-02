@@ -1,0 +1,8 @@
+.dotnet*/
+.dotnet*.zip
+.nuget/
+bin/
+obj/
+publish/
+releases/
+diagnostics*.json
