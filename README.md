@@ -6,8 +6,11 @@ WirelessBattery 是一款面向无线外设的 Windows 11 任务栏电量工具�
 
 ## 使用方法
 
-1. 在 Windows 11 x64 电脑上打开 [Releases](https://github.com/endlll/WirelessBattery/releases)，下载 `WirelessBattery-<版本>-win-x64.zip`。
-2. 将压缩包完整解压，双击 `WirelessBattery.exe`。压缩包自带运行时。
-3. 连接设备后，在任务栏右侧查看电量。悬停查看设备名称和连接方式，左键点击打开详情，右键点击可立即刷新或退出。
+在 Windows 11 x64 电脑上下载并完整解压。两种下载方式都自带运行时。
+
+- **Code → Download ZIP**。打开解压后的 `portable` 文件夹，双击 `WirelessBattery.exe`。
+- **Releases → Assets**。下载 `WirelessBattery-<版本>-win-x64.zip`，解压后双击 `WirelessBattery.exe`。 [查看发布版本](https://github.com/endlll/WirelessBattery/releases)
+
+连接设备后，在任务栏右侧查看电量。悬停查看设备名称和连接方式，左键点击打开详情，右键点击可立即刷新或退出。
 
 任务栏空间不足或没有可显示的设备时，可通过任务栏的 `^` 找到应用入口。
