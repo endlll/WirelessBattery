@@ -20,6 +20,7 @@ internal static class BatteryProbe
     private const string Address = "System.Devices.Aep.DeviceAddress";
     private const string Battery = "System.Devices.BatteryLife";
     private const string HandsFreePrefix = @"BTHENUM\{0000111e-0000-1000-8000-00805f9b34fb}";
+    private const string Dm02UsbAudioPrefix = @"USB\VID_3654&PID_4A55&MI_00\";
     private static readonly string[] Properties = [Connected, Address, Battery];
 
     public static IReadOnlyList<DeviceTarget> Targets { get; } = Array.AsReadOnly<DeviceTarget>(
@@ -94,6 +95,13 @@ internal static class BatteryProbe
             : null;
 
         var connectedEndpoints = connectedClassic.Concat(connectedLe).ToArray();
+        // Other headsets share this USB VID/PID. Confirm the audio interface's product name as well.
+        var usbAudio = target.Kind == DeviceKind.Headset ? ids.Where(id =>
+            id.StartsWith(Dm02UsbAudioPrefix, StringComparison.OrdinalIgnoreCase) &&
+            PnpDevices.ReadBusDescription(id)?.Contains(target.NameMarker, StringComparison.OrdinalIgnoreCase) == true).ToArray() : [];
+        if (UniquePercent(usbAudio.Select(id => PnpDevices.ReadPercent(id, PnpDevices.BatteryLife))) is int usbLevel)
+            return Report(usbLevel, "Windows USB 设备属性", "已连接", connection: "USB 音频", isConnected: true);
+
         if (target.Kind == DeviceKind.Keyboard && usbNodes.Length > 0)
         {
             var pmo = await PmoBattery.ReadAsync(usbNodes, receiver: false);
@@ -118,6 +126,9 @@ internal static class BatteryProbe
 
         if (connectedLe.Length == 1 && await ReadGattAsync(connectedLe[0].Id) is int gattLevel)
             return Report(gattLevel, "蓝牙 LE 电池服务", "已连接", connection: "蓝牙 LE", isConnected: true);
+
+        if (usbAudio.Length > 0)
+            return Report(null, null, "已连接", "USB 音频接口未上报电量", "USB 音频", isConnected: true);
 
         if (target.Kind == DeviceKind.Keyboard && connectedEndpoints.Length == 0 &&
             ids.Any(id => id.Contains(PmoBattery.ReceiverId, StringComparison.OrdinalIgnoreCase)))
